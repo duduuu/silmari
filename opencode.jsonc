@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // opencode 2.x 설정입니다. 1.x와 문법이 다릅니다.
+
+  // [수정 1] 사내 프로바이더 ID와 모델 ID로 바꾸세요. 사내 opencode에서 /models로 확인할 수 있습니다.
+  "model": "CHANGE_ME/model-id",
+  "default_agent": "investigator",
+
+  // 로그가 사내 모델 밖으로 나가지 않도록 다른 프로바이더를 모두 막습니다.
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    // [수정 2] 위 model의 앞부분(프로바이더 ID)과 똑같이 바꾸세요.
+    { "action": "provider.use", "resource": "CHANGE_ME", "effect": "allow" },
+    { "action": "tool.use", "resource": "webfetch:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "websearch:*", "effect": "deny" }
+  ],
+  "share": "disabled",
+  "snapshots": false,
+
+  // 인덱스 목록은 항상 읽힙니다. 상세 카탈로그는 필요할 때만 읽습니다.
+  "instructions": ["catalog/INDEX.md"],
+
+  "mcp": {
+    "timeout": { "execution": 300000 },
+    "servers": {
+      "splunk": {
+        "type": "remote",
+        "url": "{env:SPLUNK_MCP_URL}",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:SPLUNK_MCP_TOKEN}" },
+        // 도구를 코드로 묶어 부르는 방식 대신 하나씩 직접 호출하게 합니다.
+        "codemode": false
+      }
+    }
+  },
+
+  // 기본은 전부 차단, 필요한 것만 허용합니다. 마지막에 맞은 규칙이 적용됩니다.
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+
+    { "action": "skill", "resource": "splunk-guide", "effect": "allow" },
+
+    // 도구 이름은 <서버>_<도구>입니다. 공식 앱은 도구 이름도 splunk_로 시작해서 두 번 나옵니다.
+    { "action": "splunk_splunk_run_query", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_submit_query", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_query_results", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_cancel_query", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_indexes", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_index_info", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_metadata", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_sourcetypes", "resource": "*", "effect": "allow" },
+    { "action": "splunk_splunk_get_knowledge_objects", "resource": "*", "effect": "allow" },
+    // Splunk에 직접 등록하는 전용 도구는 이름을 silmari_로 시작하게 만드세요.
+    { "action": "splunk_silmari_*", "resource": "*", "effect": "allow" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "source": "suspicious-url-finder",
+  "detected_at": "2026-12-29T09:10:00+09:00",
+  "reason": "평소 접속이 없던 파일 공유 사이트로 업무 시간 외에 큰 전송이 있었음",
+  "subjects": [
+    { "type": "user", "value": "user01" },
+    { "type": "url", "value": "files.example.com" }
+  ],
+  "period": { "from": "2026-12-01T00:00:00+09:00", "to": "2026-12-29T00:00:00+09:00" },
+  "signals": [
+    {
+      "summary": "12월 27일 22시대 전송 3건, 합계 480MB",
+      "spl": "index=idx_proxy user=user01 url=*files.example.com* | stats count sum(bytes_out)",
+      "count": 3
+    }
+  ],
+  "score": 0.82
+}
